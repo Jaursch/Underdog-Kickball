@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { Team } from "@/lib/types";
 import { MY_TEAM_ID } from "@/lib/scrape/constants";
 
@@ -48,19 +48,20 @@ export default function StandingsTable({ teams }: { teams: Team[] }) {
       <table className="w-full min-w-[480px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                onClick={() => handleSort(col.key)}
-                className={`cursor-pointer select-none px-4 py-2.5 font-medium hover:text-[var(--accent)] ${
-                  col.align === "right" ? "text-right" : "text-left"
-                }`}
-              >
-                {col.label}
-                {sortKey === col.key && <span className="ml-1">{asc ? "▲" : "▼"}</span>}
-              </th>
+            {columns.map((col, i) => (
+              <Fragment key={col.key}>
+                <th
+                  onClick={() => handleSort(col.key)}
+                  className={`cursor-pointer select-none font-medium hover:text-[var(--accent)] ${
+                    i === 0 ? "px-3 py-1.5" : "px-4 py-2.5"
+                  } ${col.align === "right" ? "text-right" : "text-left"}`}
+                >
+                  {col.label}
+                  {sortKey === col.key && <span className="ml-1">{asc ? "▲" : "▼"}</span>}
+                </th>
+                {i === 0 && <th className="px-3 py-1.5 text-left font-medium">Team</th>}
+              </Fragment>
             ))}
-            <th className="px-4 py-2.5 text-left font-medium">Team</th>
           </tr>
         </thead>
         <tbody>
@@ -75,14 +76,10 @@ export default function StandingsTable({ teams }: { teams: Team[] }) {
                     : "odd:bg-transparent even:bg-[var(--surface-muted)]/40"
                 }`}
               >
-                <td className={`tabular-nums px-4 py-2.5 font-semibold ${rankBadgeClass(team.rank)}`}>
+                <td className={`tabular-nums px-3 py-1.5 font-semibold ${rankBadgeClass(team.rank)}`}>
                   {team.rank}
                 </td>
-                <td className="tabular-nums px-4 py-2.5 text-right">{team.wins}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right">{team.losses}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right font-medium">{team.rankingPoints}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right">{team.pointsAllowed}</td>
-                <td className="px-4 py-2.5">
+                <td className="px-3 py-1.5">
                   <span className={isMine ? "font-semibold text-[var(--accent)]" : ""}>
                     {team.name}
                   </span>
@@ -92,6 +89,10 @@ export default function StandingsTable({ teams }: { teams: Team[] }) {
                     </span>
                   )}
                 </td>
+                <td className="tabular-nums px-4 py-2.5 text-right">{team.wins}</td>
+                <td className="tabular-nums px-4 py-2.5 text-right">{team.losses}</td>
+                <td className="tabular-nums px-4 py-2.5 text-right font-medium">{team.rankingPoints}</td>
+                <td className="tabular-nums px-4 py-2.5 text-right">{team.pointsAllowed}</td>
               </tr>
             );
           })}

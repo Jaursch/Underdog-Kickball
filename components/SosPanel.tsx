@@ -61,8 +61,16 @@ export default function SosPanel({ teams, sos }: { teams: Team[]; sos: TeamSos[]
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
-            <th className="px-4 py-2.5 font-medium">Team</th>
-            {columns.map((col) => (
+            <th
+              title={columns[0].hint}
+              onClick={() => handleSort(columns[0].key)}
+              className="cursor-pointer select-none px-3 py-1.5 text-right font-medium hover:text-[var(--accent)]"
+            >
+              {columns[0].label}
+              {sortKey === columns[0].key && <span className="ml-1">{asc ? "▲" : "▼"}</span>}
+            </th>
+            <th className="px-3 py-1.5 font-medium">Team</th>
+            {columns.slice(1).map((col) => (
               <th
                 key={col.key}
                 title={col.hint}
@@ -87,7 +95,8 @@ export default function SosPanel({ teams, sos }: { teams: Team[]; sos: TeamSos[]
                     : "odd:bg-transparent even:bg-[var(--surface-muted)]/40"
                 }`}
               >
-                <td className="px-4 py-2.5">
+                <td className="tabular-nums px-3 py-1.5 text-right text-[var(--muted)]">{row.rank}</td>
+                <td className="px-3 py-1.5">
                   <span className={isMine ? "font-semibold text-[var(--accent)]" : ""}>{row.name}</span>
                   {isMine && (
                     <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
@@ -95,7 +104,6 @@ export default function SosPanel({ teams, sos }: { teams: Team[]; sos: TeamSos[]
                     </span>
                   )}
                 </td>
-                <td className="tabular-nums px-4 py-2.5 text-right text-[var(--muted)]">{row.rank}</td>
                 <td className="tabular-nums px-4 py-2.5 text-right">{fmt(row.avgOpponentRank)}</td>
                 <td className="tabular-nums px-4 py-2.5 text-right">{fmt(row.opponentWinPct, { pct: true })}</td>
                 <td className="tabular-nums px-4 py-2.5 text-right">{fmt(row.avgPtsAllowed)}</td>
