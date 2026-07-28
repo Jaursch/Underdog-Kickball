@@ -45,7 +45,13 @@ export default async function DashboardPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold text-[var(--accent)]">Advanced Stats</h2>
+        <div>
+          <h2 className="text-xl font-bold text-[var(--accent)]">Advanced Stats</h2>
+          <p className="mt-0.5 text-sm text-[var(--muted)]">
+            Strength of schedule and schedule-adjusted power rankings — who each team has played, how
+            tough that schedule was, and how it compares to the raw standings.
+          </p>
+        </div>
         <AdvancedStatsPanel teams={teams} sos={sos} colley={colley} />
       </section>
 

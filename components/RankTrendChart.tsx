@@ -140,27 +140,31 @@ export default function RankTrendChart({
         </div>
       </div>
 
-      <table className="sr-only">
-        <caption>Rank history by game date, lower is better</caption>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Colley power rank</th>
-            <th scope="col">Standings rank</th>
-            <th scope="col">Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          {history.map((h) => (
-            <tr key={h.date}>
-              <th scope="row">{formatShortDate(h.date)}</th>
-              <td>{h.colleyRank}</td>
-              <td>{h.standingsRank}</td>
-              <td>{resultLabel(h) ?? "—"}</td>
+      {/* table-layout: auto ignores a plain width:1px on <table>, so the sr-only
+          box itself must be a div — the table just renders normally inside it. */}
+      <div className="sr-only">
+        <table>
+          <caption>Rank history by game date, lower is better</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Colley power rank</th>
+              <th scope="col">Standings rank</th>
+              <th scope="col">Result</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {history.map((h) => (
+              <tr key={h.date}>
+                <th scope="row">{formatShortDate(h.date)}</th>
+                <td>{h.colleyRank}</td>
+                <td>{h.standingsRank}</td>
+                <td>{resultLabel(h) ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
