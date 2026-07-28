@@ -21,12 +21,14 @@ export default function TeamHero({
   return (
     <section className="flex flex-col items-center gap-3 rounded-2xl border border-[var(--highlight-line)] bg-[var(--highlight)] px-6 py-6 text-center">
       {photoUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={photoUrl}
-          alt={`${team.name} team photo`}
-          className="aspect-[4/3] w-1/2 max-w-md rounded-xl border-2 border-[var(--accent)] object-cover"
-        />
+        <div className="aspect-[4/3] w-1/2 max-w-md overflow-hidden rounded-xl border-2 border-[var(--accent)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photoUrl}
+            alt={`${team.name} team photo`}
+            className="h-full w-full scale-[1.2] object-cover"
+          />
+        </div>
       )}
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">{label}</p>
       <Link href={`/team/${team.id}`} className="group inline-block">

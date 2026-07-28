@@ -15,6 +15,14 @@ function formatShortDate(date: string): string {
   return parsed.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+function resultLabel(snapshot: RankSnapshot): string | null {
+  if (!snapshot.result || snapshot.scoreFor === null || snapshot.scoreAgainst === null) return null;
+  const verb = snapshot.result === "W" ? "Won" : snapshot.result === "L" ? "Lost" : "Tied";
+  return `${verb} ${snapshot.scoreFor}-${snapshot.scoreAgainst}${
+    snapshot.opponentName ? ` vs. ${snapshot.opponentName}` : ""
+  }`;
+}
+
 export default function RankTrendChart({
   history,
   teamCount,
@@ -22,7 +30,7 @@ export default function RankTrendChart({
   history: RankSnapshot[];
   teamCount: number;
 }) {
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [hoverIndex, setHoverIndex] = useState(history.length - 1);
 
   if (history.length < 2) {
     return <p className="text-sm text-[var(--muted)]">Not enough completed games yet to show a trend.</p>;
@@ -41,7 +49,7 @@ export default function RankTrendChart({
     points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
 
   const yTicks = [1, Math.ceil(teamCount / 2), teamCount];
-  const hovered = hoverIndex !== null ? history[hoverIndex] : null;
+  const hovered = history[hoverIndex];
 
   function handleMove(e: React.PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -68,7 +76,7 @@ export default function RankTrendChart({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         className="w-full touch-none"
         onPointerMove={handleMove}
-        onPointerLeave={() => setHoverIndex(null)}
+        onPointerLeave={() => setHoverIndex(history.length - 1)}
         role="img"
         aria-label="Line chart of Colley power rank and standings rank over the season, lower is better"
       >
@@ -104,21 +112,19 @@ export default function RankTrendChart({
           </text>
         ))}
 
-        {hoverIndex !== null && (
-          <line
-            x1={xFor(hoverIndex)}
-            x2={xFor(hoverIndex)}
-            y1={PAD_TOP}
-            y2={HEIGHT - PAD_BOTTOM}
-            stroke="var(--muted)"
-            strokeWidth={1}
-            strokeDasharray="3 3"
-          />
-        )}
+        <line
+          x1={xFor(hoverIndex)}
+          x2={xFor(hoverIndex)}
+          y1={PAD_TOP}
+          y2={HEIGHT - PAD_BOTTOM}
+          stroke="var(--muted)"
+          strokeWidth={1}
+          strokeDasharray="3 3"
+        />
       </svg>
 
-      {hovered && (
-        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+      <div className="mt-1 min-h-[1.25rem] text-xs">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="font-medium text-[var(--foreground)]">{formatShortDate(hovered.date)}</span>
           <span className="flex items-center gap-1.5">
             <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: "var(--chart-colley)" }} />
@@ -130,8 +136,9 @@ export default function RankTrendChart({
             <span className="text-[var(--muted)]">Standings</span>
             <span className="font-semibold">#{hovered.standingsRank}</span>
           </span>
+          {resultLabel(hovered) && <span className="text-[var(--muted)]">{resultLabel(hovered)}</span>}
         </div>
-      )}
+      </div>
 
       <table className="sr-only">
         <caption>Rank history by game date, lower is better</caption>
@@ -140,6 +147,7 @@ export default function RankTrendChart({
             <th scope="col">Date</th>
             <th scope="col">Colley power rank</th>
             <th scope="col">Standings rank</th>
+            <th scope="col">Result</th>
           </tr>
         </thead>
         <tbody>
@@ -148,6 +156,7 @@ export default function RankTrendChart({
               <th scope="row">{formatShortDate(h.date)}</th>
               <td>{h.colleyRank}</td>
               <td>{h.standingsRank}</td>
+              <td>{resultLabel(h) ?? "—"}</td>
             </tr>
           ))}
         </tbody>
