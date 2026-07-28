@@ -1,16 +1,17 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import type { Team } from "@/lib/types";
+import type { ColleyRating, Game, Team } from "@/lib/types";
 import { MY_TEAM_ID } from "@/lib/scrape/constants";
+import { getRecentForm, type GameResult } from "@/lib/schedule-helpers";
 
-type SortKey = "rank" | "wins" | "losses" | "rankingPoints" | "pointsAllowed";
+type SortKey = "rank" | "wins" | "losses" | "draws" | "pointsAllowed";
 
 const columns: { key: SortKey; label: string; align?: "right" }[] = [
   { key: "rank", label: "#" },
   { key: "wins", label: "W", align: "right" },
   { key: "losses", label: "L", align: "right" },
-  { key: "rankingPoints", label: "Pts", align: "right" },
+  { key: "draws", label: "T", align: "right" },
   { key: "pointsAllowed", label: "Pts Allowed", align: "right" },
 ];
 
@@ -21,9 +22,41 @@ function rankBadgeClass(rank: number): string {
   return "text-[var(--muted)]";
 }
 
-export default function StandingsTable({ teams }: { teams: Team[] }) {
+function deltaClass(delta: number): string {
+  if (delta > 0) return "text-[var(--positive)]";
+  if (delta < 0) return "text-[var(--negative)]";
+  return "text-[var(--muted)]";
+}
+
+function deltaLabel(delta: number): string | null {
+  if (delta === 0) return null;
+  return delta > 0 ? `▲${delta}` : `▼${Math.abs(delta)}`;
+}
+
+function formResultClass(result: GameResult): string {
+  if (result === "W") return "bg-[var(--positive)]";
+  if (result === "L") return "bg-[var(--negative)]";
+  return "bg-[var(--muted)]";
+}
+
+export default function StandingsTable({
+  teams,
+  games,
+  colley,
+}: {
+  teams: Team[];
+  games: Game[];
+  colley: ColleyRating[];
+}) {
   const [sortKey, setSortKey] = useState<SortKey>("rank");
   const [asc, setAsc] = useState(true);
+
+  const colleyRankById = useMemo(() => new Map(colley.map((c) => [c.teamId, c.colleyRank])), [colley]);
+
+  const formById = useMemo(
+    () => new Map(teams.map((t) => [t.id, getRecentForm(t.id, games, 3)])),
+    [teams, games],
+  );
 
   const sorted = useMemo(() => {
     const copy = [...teams];
@@ -45,7 +78,7 @@ export default function StandingsTable({ teams }: { teams: Team[] }) {
 
   return (
     <div className="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
-      <table className="w-full min-w-[480px] border-collapse text-sm">
+      <table className="w-full min-w-[560px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
             {columns.map((col, i) => (
@@ -62,11 +95,18 @@ export default function StandingsTable({ teams }: { teams: Team[] }) {
                 {i === 0 && <th className="px-3 py-1.5 text-left font-medium">Team</th>}
               </Fragment>
             ))}
+            <th className="px-4 py-2.5 text-right font-medium" title="Last 3 completed games, oldest to newest">
+              Form
+            </th>
           </tr>
         </thead>
         <tbody>
           {sorted.map((team) => {
             const isMine = team.id === MY_TEAM_ID;
+            const colleyRank = colleyRankById.get(team.id);
+            const delta = colleyRank !== undefined ? team.rank - colleyRank : 0;
+            const label = deltaLabel(delta);
+            const form = formById.get(team.id) ?? [];
             return (
               <tr
                 key={team.id}
@@ -78,6 +118,16 @@ export default function StandingsTable({ teams }: { teams: Team[] }) {
               >
                 <td className={`tabular-nums px-3 py-1.5 font-semibold ${rankBadgeClass(team.rank)}`}>
                   {team.rank}
+                  {label && (
+                    <span
+                      className={`ml-1 align-bottom text-[10px] font-semibold ${deltaClass(delta)}`}
+                      title={`Colley "true" rank is #${colleyRank} (${
+                        delta > 0 ? "higher" : "lower"
+                      } than standings)`}
+                    >
+                      {label}
+                    </span>
+                  )}
                 </td>
                 <td className="px-3 py-1.5">
                   <span className={isMine ? "font-semibold text-[var(--accent)]" : ""}>
@@ -85,19 +135,38 @@ export default function StandingsTable({ teams }: { teams: Team[] }) {
                   </span>
                   {isMine && (
                     <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-                      You
+                      Me
                     </span>
                   )}
                 </td>
                 <td className="tabular-nums px-4 py-2.5 text-right">{team.wins}</td>
                 <td className="tabular-nums px-4 py-2.5 text-right">{team.losses}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right font-medium">{team.rankingPoints}</td>
+                <td className="tabular-nums px-4 py-2.5 text-right">{team.draws}</td>
                 <td className="tabular-nums px-4 py-2.5 text-right">{team.pointsAllowed}</td>
+                <td className="px-4 py-2.5">
+                  <div className="flex justify-end gap-1">
+                    {form.length === 0 && <span className="text-[var(--muted)]">—</span>}
+                    {form.map((result, i) => (
+                      <span
+                        key={i}
+                        title={result === "W" ? "Win" : result === "L" ? "Loss" : "Tie"}
+                        className={`h-2.5 w-2.5 rounded-full ${formResultClass(result)}`}
+                      />
+                    ))}
+                  </div>
+                </td>
               </tr>
             );
           })}
         </tbody>
       </table>
+      <ul className="list-disc space-y-1 border-t border-[var(--line)] px-4 py-2 pl-8 text-xs text-[var(--muted)]">
+        <li>
+          The small ▲/▼ next to # is the Colley "power rank," a schedule-adjusted true ranking, compared
+          to the standings rank (▲ = ranked higher by power rank than by standings).
+        </li>
+        <li>Form shows the result of each team's last 3 completed games, oldest to newest.</li>
+      </ul>
     </div>
   );
 }

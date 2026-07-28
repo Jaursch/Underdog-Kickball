@@ -26,10 +26,6 @@ export async function fetchStandings(): Promise<Team[]> {
     const wins = parseInt($(wldCells[0]).text().trim(), 10);
     const losses = parseInt($(wldCells[1]).text().trim(), 10);
     const draws = parseInt($(wldCells[2]).text().trim(), 10);
-    const rankingPoints = parseInt(
-      $row.find("td:not(.teamRank):not(.teamName):not(.wld):not(.lastColumn)").text().trim(),
-      10,
-    );
     const pointsAllowed = parseInt($row.find("td.lastColumn").text().trim(), 10);
 
     teams.push({
@@ -40,7 +36,6 @@ export async function fetchStandings(): Promise<Team[]> {
       wins,
       losses,
       draws,
-      rankingPoints: Number.isNaN(rankingPoints) ? 0 : rankingPoints,
       pointsAllowed: Number.isNaN(pointsAllowed) ? 0 : pointsAllowed,
     });
   });

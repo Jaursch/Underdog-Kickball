@@ -6,7 +6,6 @@ export interface Team {
   wins: number;
   losses: number;
   draws: number;
-  rankingPoints: number;
   pointsAllowed: number; // season total, per standings page
 }
 

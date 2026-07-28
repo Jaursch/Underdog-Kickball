@@ -1,0 +1,52 @@
+import type { ColleyRating, Game, Team } from "@/lib/types";
+import { getPointsScored } from "@/lib/schedule-helpers";
+
+export default function TeamHero({
+  team,
+  games,
+  colley,
+  label = "My Team",
+}: {
+  team: Team;
+  games: Game[];
+  colley: ColleyRating[];
+  label?: string;
+}) {
+  const colleyRank = colley.find((c) => c.teamId === team.id)?.colleyRank;
+  const pointsScored = getPointsScored(team.id, games);
+
+  return (
+    <section className="flex flex-col items-center gap-3 rounded-2xl border border-[var(--highlight-line)] bg-[var(--highlight)] px-6 py-6 text-center">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">{label}</p>
+      <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{team.name}</h2>
+      <div className="h-1 w-16 rounded-full bg-[var(--accent)]" />
+      <div className="mt-1 flex flex-wrap justify-center gap-x-8 gap-y-3">
+        <div>
+          <p className="text-xl font-bold tabular-nums">
+            {team.wins}-{team.losses}
+            {team.draws > 0 ? `-${team.draws}` : ""}
+          </p>
+          <p className="text-[10px] uppercase tracking-wide text-[var(--muted)]">Record</p>
+        </div>
+        <div>
+          <p className="text-xl font-bold tabular-nums">#{team.rank}</p>
+          <p className="text-[10px] uppercase tracking-wide text-[var(--muted)]">Standings</p>
+        </div>
+        {colleyRank !== undefined && (
+          <div>
+            <p className="text-xl font-bold tabular-nums">#{colleyRank}</p>
+            <p className="text-[10px] uppercase tracking-wide text-[var(--muted)]">Power Rank</p>
+          </div>
+        )}
+        <div>
+          <p className="text-xl font-bold tabular-nums">{pointsScored}</p>
+          <p className="text-[10px] uppercase tracking-wide text-[var(--muted)]">Pts Scored</p>
+        </div>
+        <div>
+          <p className="text-xl font-bold tabular-nums">{team.pointsAllowed}</p>
+          <p className="text-[10px] uppercase tracking-wide text-[var(--muted)]">Pts Allowed</p>
+        </div>
+      </div>
+    </section>
+  );
+}

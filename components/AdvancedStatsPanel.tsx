@@ -46,8 +46,8 @@ function deltaLabel(delta: number): string {
 }
 
 function deltaClass(delta: number): string {
-  if (delta > 0) return "text-[var(--positive,#3a9d5c)]";
-  if (delta < 0) return "text-[var(--negative,#c0453b)]";
+  if (delta > 0) return "text-[var(--positive)]";
+  if (delta < 0) return "text-[var(--negative)]";
   return "text-[var(--muted)]";
 }
 
@@ -147,7 +147,7 @@ export default function AdvancedStatsPanel({
                   <span className={isMine ? "font-semibold text-[var(--accent)]" : ""}>{row.name}</span>
                   {isMine && (
                     <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-                      You
+                      Me
                     </span>
                   )}
                 </td>
@@ -174,11 +174,15 @@ export default function AdvancedStatsPanel({
           })}
         </tbody>
       </table>
-      <p className="border-t border-[var(--line)] px-4 py-2 text-xs text-[var(--muted)]">
-        # is the Colley-method rank, a schedule-adjusted "true" ranking computed from regular-season
-        results. Δ compares it to the standings rank (▲ = ranked higher than standings suggest). Lower
-        avg. opponent rank and higher opponent win % indicate a tougher schedule.
-      </p>
+      <ul className="list-disc space-y-1 border-t border-[var(--line)] px-4 py-2 pl-8 text-xs text-[var(--muted)]">
+        <li># is the Colley-method rank, a schedule-adjusted "true" ranking computed from regular-season results.</li>
+        <li>Δ compares it to the standings rank (▲ = ranked higher than standings suggest).</li>
+        <li>Lower Opp Rank and higher Opp Win % indicate a tougher schedule.</li>
+        <li>
+          Scored/G (T6) and Allowed/G (T6) are per-game averages against current top-6 teams only; the
+          (#) is how many such games that average is based on.
+        </li>
+      </ul>
     </div>
   );
 }

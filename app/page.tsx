@@ -2,6 +2,9 @@ import { fetchStandings } from "@/lib/scrape/standings";
 import { fetchSchedule } from "@/lib/scrape/schedule";
 import { computeStrengthOfSchedule } from "@/lib/sos";
 import { computeColleyRatings } from "@/lib/colley";
+import { MY_TEAM_ID } from "@/lib/scrape/constants";
+import TeamHero from "@/components/TeamHero";
+import TeamGameStrip from "@/components/TeamGameStrip";
 import StandingsTable from "@/components/StandingsTable";
 import AdvancedStatsPanel from "@/components/AdvancedStatsPanel";
 import RefreshButton from "@/components/RefreshButton";
@@ -13,6 +16,8 @@ export default async function DashboardPage() {
   const sos = computeStrengthOfSchedule(teams, games);
   const colley = computeColleyRatings(teams, games);
   const now = new Date();
+
+  const myTeam = teams.find((t) => t.id === MY_TEAM_ID);
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
@@ -37,9 +42,13 @@ export default async function DashboardPage() {
         <RefreshButton />
       </header>
 
+      {myTeam && <TeamHero team={myTeam} games={games} colley={colley} />}
+
+      <TeamGameStrip teamId={MY_TEAM_ID} teams={teams} games={games} />
+
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Standings</h2>
-        <StandingsTable teams={teams} />
+        <StandingsTable teams={teams} games={games} colley={colley} />
       </section>
 
       <section className="flex flex-col gap-3">

@@ -15,6 +15,8 @@
   --rank-gold: #b8860b;
   --rank-silver: #8a8f98;
   --rank-bronze: #b0682f;
+  --positive: #3a9d5c;
+  --negative: #c0453b;
 }
 
 @theme inline {
@@ -44,6 +46,8 @@
     --accent-soft: #3a2a20;
     --highlight: #332c17;
     --highlight-line: #b8912f;
+    --positive: #4cb571;
+    --negative: #d9645a;
   }
 }
 

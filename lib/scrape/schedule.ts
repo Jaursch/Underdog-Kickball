@@ -20,7 +20,9 @@ export async function fetchSchedule(): Promise<Game[]> {
     const teamTwoId = $cell.attr("data-teamtwoid")!;
     const date = $cell.attr("data-gamedate")!;
     const gametime = $cell.attr("data-gametime") ?? "";
-    const field = $cell.attr("data-gamefield") ?? "";
+    const rawField = $cell.attr("data-gamefield") ?? "";
+    const fieldNumber = rawField.split("_").pop();
+    const field = fieldNumber ? `Field ${fieldNumber}` : "";
     const time = gametime.replace(/^(\d+)-(\d+)-\d+$/, (_m, h, m) => `${h}:${m}`);
 
     // Both team links live under .scheduledTeams; the score for each team
