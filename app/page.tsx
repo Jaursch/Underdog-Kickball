@@ -44,7 +44,7 @@ export default async function DashboardPage() {
 
       {myTeam && <TeamHero team={myTeam} games={games} colley={colley} />}
 
-      <TeamGameStrip teamId={MY_TEAM_ID} teams={teams} games={games} />
+      <TeamGameStrip teamId={MY_TEAM_ID} teams={teams} games={games} colley={colley} />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold text-[var(--accent)]">Standings</h2>

@@ -17,6 +17,8 @@
   --rank-bronze: #b0682f;
   --positive: #3a9d5c;
   --negative: #c0453b;
+  --chart-colley: #c1502e;
+  --chart-standings: #2f6fb0;
 }
 
 @theme inline {
@@ -48,6 +50,8 @@
     --highlight-line: #b8912f;
     --positive: #4cb571;
     --negative: #d9645a;
+    --chart-colley: #d1703f;
+    --chart-standings: #4a8fd1;
   }
 }
 

@@ -17,3 +17,16 @@ export async function fetchHtml(url: string): Promise<string> {
   }
   return res.text();
 }
+
+// For content that rarely changes (e.g. team photos) — cached independently of
+// the dashboard's force-dynamic/no-store fetches, so a manual refresh won't re-fetch it.
+export async function fetchHtmlCached(url: string): Promise<string> {
+  const res = await fetch(url, {
+    next: { revalidate: 60 * 60 * 24 * 7 },
+    headers: { "User-Agent": USER_AGENT },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`);
+  }
+  return res.text();
+}

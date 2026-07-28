@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { ColleyRating, Game, Team } from "@/lib/types";
 import { MY_TEAM_ID } from "@/lib/scrape/constants";
@@ -48,6 +50,7 @@ export default function StandingsTable({
   games: Game[];
   colley: ColleyRating[];
 }) {
+  const router = useRouter();
   const [sortKey, setSortKey] = useState<SortKey>("rank");
   const [asc, setAsc] = useState(true);
 
@@ -129,8 +132,9 @@ export default function StandingsTable({
             return (
               <tr
                 key={team.id}
+                onClick={() => router.push(`/team/${team.id}`)}
                 style={{ transitionDelay: `${i * 35}ms` }}
-                className={`origin-top border-b border-[var(--line)] transition-all duration-300 ease-out last:border-0 ${
+                className={`origin-top cursor-pointer border-b border-[var(--line)] transition-all duration-300 ease-out last:border-0 ${
                   rowsVisible ? "scale-y-100 opacity-100" : "scale-y-95 opacity-0"
                 } ${
                   isMine
@@ -152,9 +156,12 @@ export default function StandingsTable({
                   )}
                 </td>
                 <td className="px-3 py-1.5">
-                  <span className={isMine ? "font-semibold text-[var(--accent)]" : ""}>
+                  <Link
+                    href={`/team/${team.id}`}
+                    className={`hover:underline ${isMine ? "font-semibold text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}
+                  >
                     {team.name}
-                  </span>
+                  </Link>
                   {isMine && (
                     <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
                       Me
