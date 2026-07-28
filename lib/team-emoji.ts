@@ -13,7 +13,7 @@ const KEYWORD_EMOJI: { pattern: RegExp; emoji: string }[] = [
   { pattern: /kicknado/i, emoji: "🌪️" },
   { pattern: /spicy/i, emoji: "🌶️" },
   { pattern: /sin-?derella/i, emoji: "👠" },
-  { pattern: /walk-?on wonders/i, emoji: "🌟" },
+  { pattern: /walk-?on wonders/i, emoji: "☄️" },
   { pattern: /cats!?/i, emoji: "🐱" },
   { pattern: /basic pitches/i, emoji: "🙄" },
   { pattern: /snap crackle/i, emoji: "🍿" },

@@ -8,6 +8,7 @@ import TeamGameStrip from "@/components/TeamGameStrip";
 import StandingsTable from "@/components/StandingsTable";
 import AdvancedStatsPanel from "@/components/AdvancedStatsPanel";
 import RefreshButton from "@/components/RefreshButton";
+import UpdatedAt from "@/components/UpdatedAt";
 
 export const dynamic = "force-dynamic";
 
@@ -29,15 +30,7 @@ export default async function DashboardPage() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
             Summer Softcore Kickball at Irving Tuesdays
           </h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Updated{" "}
-            {now.toLocaleString("en-US", {
-              month: "short",
-              day: "numeric",
-              hour: "numeric",
-              minute: "2-digit",
-            })}
-          </p>
+          <UpdatedAt isoTime={now.toISOString()} />
         </div>
         <RefreshButton />
       </header>
