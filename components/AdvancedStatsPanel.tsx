@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ColleyRating, Team, TeamSos } from "@/lib/types";
 import { MY_TEAM_ID } from "@/lib/scrape/constants";
 
@@ -63,6 +63,25 @@ export default function AdvancedStatsPanel({
   const [sortKey, setSortKey] = useState<SortKey>("colleyRank");
   const [asc, setAsc] = useState(true);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [rowsVisible, setRowsVisible] = useState(false);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRowsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const rows: Row[] = useMemo(() => {
     const teamById = new Map(teams.map((t) => [t.id, t]));
     const sosById = new Map(sos.map((s) => [s.teamId, s]));
@@ -104,7 +123,7 @@ export default function AdvancedStatsPanel({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
+    <div ref={containerRef} className="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
       <table className="w-full min-w-[860px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
@@ -131,15 +150,18 @@ export default function AdvancedStatsPanel({
           </tr>
         </thead>
         <tbody>
-          {sorted.map((row) => {
+          {sorted.map((row, i) => {
             const isMine = row.teamId === MY_TEAM_ID;
             return (
               <tr
                 key={row.teamId}
-                className={`border-b border-[var(--line)] last:border-0 ${
+                style={{ transitionDelay: `${i * 35}ms` }}
+                className={`origin-top border-b border-[var(--line)] transition-all duration-300 ease-out last:border-0 ${
+                  rowsVisible ? "scale-y-100 opacity-100" : "scale-y-95 opacity-0"
+                } ${
                   isMine
-                    ? "bg-[var(--highlight)]"
-                    : "odd:bg-transparent even:bg-[var(--surface-muted)]/40"
+                    ? "bg-[var(--highlight)] hover:bg-[var(--highlight)]/70"
+                    : "odd:bg-transparent even:bg-[var(--surface-muted)]/40 hover:bg-[var(--accent-soft)]/40"
                 }`}
               >
                 <td className="tabular-nums px-3 py-1.5 text-right font-semibold">{row.colleyRank}</td>

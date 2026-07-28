@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { ColleyRating, Game, Team } from "@/lib/types";
 import { MY_TEAM_ID } from "@/lib/scrape/constants";
 import { getRecentForm, type GameResult } from "@/lib/schedule-helpers";
@@ -51,6 +51,25 @@ export default function StandingsTable({
   const [sortKey, setSortKey] = useState<SortKey>("rank");
   const [asc, setAsc] = useState(true);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [rowsVisible, setRowsVisible] = useState(false);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRowsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const colleyRankById = useMemo(() => new Map(colley.map((c) => [c.teamId, c.colleyRank])), [colley]);
 
   const formById = useMemo(
@@ -77,7 +96,7 @@ export default function StandingsTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
+    <div ref={containerRef} className="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
       <table className="w-full min-w-[560px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
@@ -101,7 +120,7 @@ export default function StandingsTable({
           </tr>
         </thead>
         <tbody>
-          {sorted.map((team) => {
+          {sorted.map((team, i) => {
             const isMine = team.id === MY_TEAM_ID;
             const colleyRank = colleyRankById.get(team.id);
             const delta = colleyRank !== undefined ? team.rank - colleyRank : 0;
@@ -110,10 +129,13 @@ export default function StandingsTable({
             return (
               <tr
                 key={team.id}
-                className={`border-b border-[var(--line)] last:border-0 ${
+                style={{ transitionDelay: `${i * 35}ms` }}
+                className={`origin-top border-b border-[var(--line)] transition-all duration-300 ease-out last:border-0 ${
+                  rowsVisible ? "scale-y-100 opacity-100" : "scale-y-95 opacity-0"
+                } ${
                   isMine
-                    ? "bg-[var(--highlight)]"
-                    : "odd:bg-transparent even:bg-[var(--surface-muted)]/40"
+                    ? "bg-[var(--highlight)] hover:bg-[var(--highlight)]/70"
+                    : "odd:bg-transparent even:bg-[var(--surface-muted)]/40 hover:bg-[var(--accent-soft)]/40"
                 }`}
               >
                 <td className={`tabular-nums px-3 py-1.5 font-semibold ${rankBadgeClass(team.rank)}`}>

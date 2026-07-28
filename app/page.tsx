@@ -20,7 +20,7 @@ export default async function DashboardPage() {
   const myTeam = teams.find((t) => t.id === MY_TEAM_ID);
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
@@ -47,12 +47,12 @@ export default async function DashboardPage() {
       <TeamGameStrip teamId={MY_TEAM_ID} teams={teams} games={games} />
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Standings</h2>
+        <h2 className="text-xl font-bold text-[var(--accent)]">Standings</h2>
         <StandingsTable teams={teams} games={games} colley={colley} />
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Advanced Stats</h2>
+        <h2 className="text-xl font-bold text-[var(--accent)]">Advanced Stats</h2>
         <AdvancedStatsPanel teams={teams} sos={sos} colley={colley} />
       </section>
 

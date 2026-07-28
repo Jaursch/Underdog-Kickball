@@ -32,10 +32,10 @@ export default function TeamGameStrip({
             {lastResult.result}
           </span>
           <div className="min-w-0">
-            <p className="text-[9px] uppercase tracking-wide text-[var(--muted)] opacity-70">
-              {lastResult.game.field}
+            <p className="text-xs uppercase tracking-wide text-[var(--muted)]">
+              Last game
+              <span className="opacity-70"> – {lastResult.game.field}</span>
             </p>
-            <p className="text-xs uppercase tracking-wide text-[var(--muted)]">Last game</p>
             <p className="truncate text-sm font-medium">
               {lastResult.game.scoreOne}–{lastResult.game.scoreTwo} vs{" "}
               {teamById.get(opponentId(teamId, lastResult.game))?.name ?? "Unknown"}
@@ -49,10 +49,10 @@ export default function TeamGameStrip({
             →
           </span>
           <div className="min-w-0">
-            <p className="text-[9px] uppercase tracking-wide text-[var(--muted)] opacity-70">
-              {nextGame.field}
+            <p className="text-xs uppercase tracking-wide text-[var(--muted)]">
+              Next game
+              <span className="opacity-70"> – {nextGame.field}</span>
             </p>
-            <p className="text-xs uppercase tracking-wide text-[var(--muted)]">Next game</p>
             <p className="truncate text-sm font-medium">
               vs {teamById.get(opponentId(teamId, nextGame))?.name ?? "TBD"} ·{" "}
               {formatGameDate(nextGame.date, nextGame.time)}
