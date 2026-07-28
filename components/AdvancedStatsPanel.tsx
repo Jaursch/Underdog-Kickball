@@ -1,19 +1,38 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Team, TeamSos } from "@/lib/types";
+import type { ColleyRating, Team, TeamSos } from "@/lib/types";
 import { MY_TEAM_ID } from "@/lib/scrape/constants";
 
-type Row = TeamSos & { name: string; rank: number };
-type SortKey = "rank" | "avgOpponentRank" | "opponentWinPct" | "avgPtsAllowed" | "avgPtsAllowedVsTop6";
+type Row = TeamSos & {
+  name: string;
+  standingsRank: number;
+  colleyRank: number;
+  rating: number;
+  delta: number;
+};
+
+type SortKey =
+  | "colleyRank"
+  | "delta"
+  | "rating"
+  | "avgOpponentRank"
+  | "opponentWinPct"
+  | "avgPtsScoredVsTop6"
+  | "avgPtsAllowedVsTop6";
 
 const columns: { key: SortKey; label: string; hint: string }[] = [
-  { key: "rank", label: "#", hint: "Current standings rank" },
-  { key: "avgOpponentRank", label: "Avg Opp Rank", hint: "Average standings rank of opponents played" },
+  { key: "delta", label: "Δ", hint: "Colley rank minus standings rank (▲ = underrated by standings)" },
+  { key: "rating", label: "Rating", hint: "Colley rating: schedule-adjusted strength, 0–1 scale" },
+  { key: "avgOpponentRank", label: "Opp Rank", hint: "Average standings rank of opponents played" },
   { key: "opponentWinPct", label: "Opp Win %", hint: "Average win % of opponents played" },
-  { key: "avgPtsAllowed", label: "Pts Allowed/G", hint: "Average points allowed per game" },
-  { key: "avgPtsAllowedVsTop6", label: "Pts Allowed vs Top 6", hint: "Average points allowed in games against current top-6 teams" },
+  { key: "avgPtsScoredVsTop6", label: "Scored/G (T6)", hint: "Average points scored per game against current top-6 teams" },
+  { key: "avgPtsAllowedVsTop6", label: "Allowed/G (T6)", hint: "Average points allowed per game against current top-6 teams" },
 ];
+
+function top6GamesHint(count: number): string {
+  return `Based on ${count} game${count === 1 ? "" : "s"} played against current top-6 teams`;
+}
 
 function fmt(value: number | null, opts: { pct?: boolean; digits?: number } = {}): string {
   if (value === null) return "—";
@@ -21,17 +40,45 @@ function fmt(value: number | null, opts: { pct?: boolean; digits?: number } = {}
   return value.toFixed(opts.digits ?? 1);
 }
 
-export default function SosPanel({ teams, sos }: { teams: Team[]; sos: TeamSos[] }) {
-  const [sortKey, setSortKey] = useState<SortKey>("avgOpponentRank");
+function deltaLabel(delta: number): string {
+  if (delta === 0) return "—";
+  return delta > 0 ? `▲${delta}` : `▼${Math.abs(delta)}`;
+}
+
+function deltaClass(delta: number): string {
+  if (delta > 0) return "text-[var(--positive,#3a9d5c)]";
+  if (delta < 0) return "text-[var(--negative,#c0453b)]";
+  return "text-[var(--muted)]";
+}
+
+export default function AdvancedStatsPanel({
+  teams,
+  sos,
+  colley,
+}: {
+  teams: Team[];
+  sos: TeamSos[];
+  colley: ColleyRating[];
+}) {
+  const [sortKey, setSortKey] = useState<SortKey>("colleyRank");
   const [asc, setAsc] = useState(true);
 
   const rows: Row[] = useMemo(() => {
     const teamById = new Map(teams.map((t) => [t.id, t]));
-    return sos.map((s) => {
-      const team = teamById.get(s.teamId)!;
-      return { ...s, name: team.name, rank: team.rank };
+    const sosById = new Map(sos.map((s) => [s.teamId, s]));
+    return colley.map((c) => {
+      const team = teamById.get(c.teamId)!;
+      const s = sosById.get(c.teamId)!;
+      return {
+        ...s,
+        name: team.name,
+        standingsRank: team.rank,
+        colleyRank: c.colleyRank,
+        rating: c.rating,
+        delta: team.rank - c.colleyRank,
+      };
     });
-  }, [teams, sos]);
+  }, [teams, sos, colley]);
 
   const sorted = useMemo(() => {
     const copy = [...rows];
@@ -52,25 +99,25 @@ export default function SosPanel({ teams, sos }: { teams: Team[]; sos: TeamSos[]
       setAsc(!asc);
     } else {
       setSortKey(key);
-      setAsc(key === "rank");
+      setAsc(key === "colleyRank");
     }
   }
 
   return (
     <div className="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
+      <table className="w-full min-w-[860px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
             <th
-              title={columns[0].hint}
-              onClick={() => handleSort(columns[0].key)}
+              title="Colley method rank: schedule-adjusted 'true' ranking"
+              onClick={() => handleSort("colleyRank")}
               className="cursor-pointer select-none px-3 py-1.5 text-right font-medium hover:text-[var(--accent)]"
             >
-              {columns[0].label}
-              {sortKey === columns[0].key && <span className="ml-1">{asc ? "▲" : "▼"}</span>}
+              #
+              {sortKey === "colleyRank" && <span className="ml-1">{asc ? "▲" : "▼"}</span>}
             </th>
             <th className="px-3 py-1.5 font-medium">Team</th>
-            {columns.slice(1).map((col) => (
+            {columns.map((col) => (
               <th
                 key={col.key}
                 title={col.hint}
@@ -95,7 +142,7 @@ export default function SosPanel({ teams, sos }: { teams: Team[]; sos: TeamSos[]
                     : "odd:bg-transparent even:bg-[var(--surface-muted)]/40"
                 }`}
               >
-                <td className="tabular-nums px-3 py-1.5 text-right text-[var(--muted)]">{row.rank}</td>
+                <td className="tabular-nums px-3 py-1.5 text-right font-semibold">{row.colleyRank}</td>
                 <td className="px-3 py-1.5">
                   <span className={isMine ? "font-semibold text-[var(--accent)]" : ""}>{row.name}</span>
                   {isMine && (
@@ -104,10 +151,19 @@ export default function SosPanel({ teams, sos }: { teams: Team[]; sos: TeamSos[]
                     </span>
                   )}
                 </td>
+                <td className={`tabular-nums px-4 py-2.5 text-right font-medium ${deltaClass(row.delta)}`}>
+                  {deltaLabel(row.delta)}
+                </td>
+                <td className="tabular-nums px-4 py-2.5 text-right">{row.rating.toFixed(3)}</td>
                 <td className="tabular-nums px-4 py-2.5 text-right">{fmt(row.avgOpponentRank)}</td>
                 <td className="tabular-nums px-4 py-2.5 text-right">{fmt(row.opponentWinPct, { pct: true })}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right">{fmt(row.avgPtsAllowed)}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right">
+                <td className="tabular-nums px-4 py-2.5 text-right" title={top6GamesHint(row.gamesVsTop6)}>
+                  {fmt(row.avgPtsScoredVsTop6)}
+                  {row.gamesVsTop6 > 0 && (
+                    <span className="ml-1 text-xs text-[var(--muted)]">({row.gamesVsTop6})</span>
+                  )}
+                </td>
+                <td className="tabular-nums px-4 py-2.5 text-right" title={top6GamesHint(row.gamesVsTop6)}>
                   {fmt(row.avgPtsAllowedVsTop6)}
                   {row.gamesVsTop6 > 0 && (
                     <span className="ml-1 text-xs text-[var(--muted)]">({row.gamesVsTop6})</span>
@@ -119,8 +175,9 @@ export default function SosPanel({ teams, sos }: { teams: Team[]; sos: TeamSos[]
         </tbody>
       </table>
       <p className="border-t border-[var(--line)] px-4 py-2 text-xs text-[var(--muted)]">
-        Lower avg. opponent rank and higher opponent win % indicate a tougher schedule. Number in
-        parentheses is games played against current top-6 teams.
+        # is the Colley-method rank, a schedule-adjusted "true" ranking computed from regular-season
+        results. Δ compares it to the standings rank (▲ = ranked higher than standings suggest). Lower
+        avg. opponent rank and higher opponent win % indicate a tougher schedule.
       </p>
     </div>
   );

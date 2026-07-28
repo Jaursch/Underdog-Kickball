@@ -1,8 +1,9 @@
 import { fetchStandings } from "@/lib/scrape/standings";
 import { fetchSchedule } from "@/lib/scrape/schedule";
 import { computeStrengthOfSchedule } from "@/lib/sos";
+import { computeColleyRatings } from "@/lib/colley";
 import StandingsTable from "@/components/StandingsTable";
-import SosPanel from "@/components/SosPanel";
+import AdvancedStatsPanel from "@/components/AdvancedStatsPanel";
 import RefreshButton from "@/components/RefreshButton";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const [teams, games] = await Promise.all([fetchStandings(), fetchSchedule()]);
   const sos = computeStrengthOfSchedule(teams, games);
+  const colley = computeColleyRatings(teams, games);
   const now = new Date();
 
   return (
@@ -41,8 +43,8 @@ export default async function DashboardPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Strength of Schedule</h2>
-        <SosPanel teams={teams} sos={sos} />
+        <h2 className="text-lg font-semibold">Advanced Stats</h2>
+        <AdvancedStatsPanel teams={teams} sos={sos} colley={colley} />
       </section>
 
       <footer className="mt-4 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">

@@ -22,24 +22,23 @@ export function computeStrengthOfSchedule(teams: Team[], games: Game[]): TeamSos
 
     const opponentRanks: number[] = [];
     const opponentWinPcts: number[] = [];
-    const ptsAllowed: number[] = [];
+    const ptsScoredVsTop6: number[] = [];
     const ptsAllowedVsTop6: number[] = [];
 
     for (const game of completedGames) {
       const isTeamOne = game.teamOneId === team.id;
       const opponentId = isTeamOne ? game.teamTwoId : game.teamOneId;
       const opponent = teamById.get(opponentId);
+      const pointsScoredThisGame = isTeamOne ? game.scoreOne : game.scoreTwo;
       const pointsAllowedThisGame = isTeamOne ? game.scoreTwo : game.scoreOne;
 
       if (opponent) {
         opponentRanks.push(opponent.rank);
         opponentWinPcts.push(winPct(opponent));
       }
-      if (pointsAllowedThisGame !== null) {
-        ptsAllowed.push(pointsAllowedThisGame);
-        if (top6Ids.has(opponentId)) {
-          ptsAllowedVsTop6.push(pointsAllowedThisGame);
-        }
+      if (top6Ids.has(opponentId)) {
+        if (pointsScoredThisGame !== null) ptsScoredVsTop6.push(pointsScoredThisGame);
+        if (pointsAllowedThisGame !== null) ptsAllowedVsTop6.push(pointsAllowedThisGame);
       }
     }
 
@@ -51,7 +50,7 @@ export function computeStrengthOfSchedule(teams: Team[], games: Game[]): TeamSos
       gamesPlayed: completedGames.length,
       avgOpponentRank: avg(opponentRanks),
       opponentWinPct: avg(opponentWinPcts),
-      avgPtsAllowed: avg(ptsAllowed),
+      avgPtsScoredVsTop6: avg(ptsScoredVsTop6),
       avgPtsAllowedVsTop6: avg(ptsAllowedVsTop6),
       gamesVsTop6: ptsAllowedVsTop6.length,
     };

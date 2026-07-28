@@ -26,7 +26,13 @@ export interface TeamSos {
   gamesPlayed: number;
   avgOpponentRank: number | null;
   opponentWinPct: number | null;
-  avgPtsAllowed: number | null;
+  avgPtsScoredVsTop6: number | null;
   avgPtsAllowedVsTop6: number | null;
   gamesVsTop6: number;
+}
+
+export interface ColleyRating {
+  teamId: string;
+  rating: number;
+  colleyRank: number;
 }
