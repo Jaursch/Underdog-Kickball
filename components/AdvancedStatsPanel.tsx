@@ -94,10 +94,10 @@ export default function AdvancedStatsPanel({
       return {
         ...s,
         name: team.name,
-        standingsRank: team.rank,
+        standingsRank: team.overallRank,
         colleyRank: c.colleyRank,
         rating: c.rating,
-        delta: team.rank - c.colleyRank,
+        delta: team.overallRank - c.colleyRank,
       };
     });
   }, [teams, sos, colley]);
@@ -206,8 +206,11 @@ export default function AdvancedStatsPanel({
         </tbody>
       </table>
       <ul className="list-disc space-y-1 border-t border-[var(--line)] px-4 py-2 pl-8 text-xs text-[var(--muted)]">
-        <li># is the Colley-method rank, a schedule-adjusted "true" ranking computed from regular-season results.</li>
-        <li>Δ compares it to the standings rank (▲ = ranked higher than standings suggest).</li>
+        <li>
+          # is the Colley-method rank, a schedule-adjusted "true" ranking computed league-wide (across
+          all divisions) from regular-season and playoff results.
+        </li>
+        <li>Δ compares it to the league-wide standings rank (▲ = ranked higher than standings suggest).</li>
         <li>Lower Opp Rank and higher Opp Win % indicate a tougher schedule.</li>
         <li>
           Scored/G (T6) and Allowed/G (T6) are per-game averages against current top-6 teams only; the

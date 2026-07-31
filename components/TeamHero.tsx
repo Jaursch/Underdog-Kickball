@@ -15,7 +15,7 @@ export default function TeamHero({
   label?: string;
   photoUrl?: string | null;
 }) {
-  const colleyRank = colley.find((c) => c.teamId === team.id)?.colleyRank;
+  const colleyRank = colley.find((c) => c.teamId === team.id)?.divisionColleyRank;
   const pointsScored = getPointsScored(team.id, games);
 
   return (
@@ -49,7 +49,9 @@ export default function TeamHero({
         </div>
         <div>
           <p className="text-xl font-bold tabular-nums">#{team.rank}</p>
-          <p className="text-[10px] uppercase tracking-wide text-[var(--muted)]">Standings</p>
+          <p className="text-[10px] uppercase tracking-wide text-[var(--muted)]">
+            {team.division ? `${team.division} Standings` : "Standings"}
+          </p>
         </div>
         {colleyRank !== undefined && (
           <div>

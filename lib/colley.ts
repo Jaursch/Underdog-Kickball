@@ -63,8 +63,24 @@ export function computeColleyRatings(teams: Team[], games: Game[]): ColleyRating
 
   const ratings = solveLinearSystem(matrix, b);
 
-  return teams
-    .map((team, i) => ({ teamId: team.id, rating: ratings[i] }))
+  const withColleyRank = teams
+    .map((team, i) => ({ teamId: team.id, division: team.division, rating: ratings[i] }))
     .sort((a, b2) => b2.rating - a.rating)
     .map((r, i) => ({ ...r, colleyRank: i + 1 }));
+
+  const divisionColleyRankById = new Map<string, number>();
+  const byDivision = new Map<string | undefined, typeof withColleyRank>();
+  for (const r of withColleyRank) {
+    const list = byDivision.get(r.division);
+    if (list) list.push(r);
+    else byDivision.set(r.division, [r]);
+  }
+  for (const group of byDivision.values()) {
+    group.forEach((r, i) => divisionColleyRankById.set(r.teamId, i + 1));
+  }
+
+  return withColleyRank.map(({ division: _division, ...r }) => ({
+    ...r,
+    divisionColleyRank: divisionColleyRankById.get(r.teamId) ?? r.colleyRank,
+  }));
 }

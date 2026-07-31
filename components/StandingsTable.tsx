@@ -73,20 +73,34 @@ export default function StandingsTable({
     return () => observer.disconnect();
   }, []);
 
-  const colleyRankById = useMemo(() => new Map(colley.map((c) => [c.teamId, c.colleyRank])), [colley]);
+  const colleyRankById = useMemo(
+    () => new Map(colley.map((c) => [c.teamId, c.divisionColleyRank])),
+    [colley],
+  );
 
   const formById = useMemo(
     () => new Map(teams.map((t) => [t.id, getRecentForm(t.id, games, 3)])),
     [teams, games],
   );
 
-  const sorted = useMemo(() => {
-    const copy = [...teams];
-    copy.sort((a, b) => {
-      const diff = a[sortKey] - b[sortKey];
-      return asc ? diff : -diff;
-    });
-    return copy;
+  const groups = useMemo(() => {
+    const byDivision = new Map<string | undefined, Team[]>();
+    for (const team of teams) {
+      const key = team.division;
+      const list = byDivision.get(key);
+      if (list) list.push(team);
+      else byDivision.set(key, [team]);
+    }
+    return [...byDivision.entries()]
+      .sort(([a], [b]) => (a ?? "").localeCompare(b ?? ""))
+      .map(([division, groupTeams]) => {
+        const sorted = [...groupTeams];
+        sorted.sort((a, b) => {
+          const diff = a[sortKey] - b[sortKey];
+          return asc ? diff : -diff;
+        });
+        return { division, teams: sorted };
+      });
   }, [teams, sortKey, asc]);
 
   function handleSort(key: SortKey) {
@@ -99,100 +113,116 @@ export default function StandingsTable({
   }
 
   return (
-    <div ref={containerRef} className="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
-      <table className="w-full min-w-[560px] border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
-            {columns.map((col, i) => (
-              <Fragment key={col.key}>
-                <th
-                  onClick={() => handleSort(col.key)}
-                  className={`cursor-pointer select-none font-medium hover:text-[var(--accent)] ${
-                    i === 0 ? "px-3 py-1.5" : "px-4 py-2.5"
-                  } ${col.align === "right" ? "text-right" : "text-left"}`}
-                >
-                  {col.label}
-                  {sortKey === col.key && <span className="ml-1">{asc ? "▲" : "▼"}</span>}
-                </th>
-                {i === 0 && <th className="px-3 py-1.5 text-left font-medium">Team</th>}
-              </Fragment>
-            ))}
-            <th className="px-4 py-2.5 text-right font-medium" title="Last 3 completed games, oldest to newest">
-              Form
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((team, i) => {
-            const isMine = team.id === MY_TEAM_ID;
-            const colleyRank = colleyRankById.get(team.id);
-            const delta = colleyRank !== undefined ? team.rank - colleyRank : 0;
-            const label = deltaLabel(delta);
-            const form = formById.get(team.id) ?? [];
-            return (
-              <tr
-                key={team.id}
-                onClick={() => router.push(`/team/${team.id}`)}
-                style={{ transitionDelay: `${i * 35}ms` }}
-                className={`origin-top cursor-pointer border-b border-[var(--line)] transition-all duration-300 ease-out last:border-0 ${
-                  rowsVisible ? "scale-y-100 opacity-100" : "scale-y-95 opacity-0"
-                } ${
-                  isMine
-                    ? "bg-[var(--highlight)] hover:bg-[var(--highlight)]/70"
-                    : "odd:bg-transparent even:bg-[var(--surface-muted)]/40 hover:bg-[var(--accent-soft)]/40"
-                }`}
-              >
-                <td className={`tabular-nums px-3 py-1.5 font-semibold ${rankBadgeClass(team.rank)}`}>
-                  {team.rank}
-                  {label && (
-                    <span
-                      className={`ml-1 align-bottom text-[10px] font-semibold ${deltaClass(delta)}`}
-                      title={`Colley "true" rank is #${colleyRank} (${
-                        delta > 0 ? "higher" : "lower"
-                      } than standings)`}
+    <div ref={containerRef} className="flex flex-col gap-6">
+      {groups.map((group) => (
+        <div
+          key={group.division ?? "all"}
+          className="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]"
+        >
+          {group.division && (
+            <h3 className="border-b border-[var(--line)] bg-[var(--surface-muted)] px-3 py-2 text-sm font-semibold">
+              {group.division}
+            </h3>
+          )}
+          <table className="w-full min-w-[560px] border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
+                {columns.map((col, i) => (
+                  <Fragment key={col.key}>
+                    <th
+                      onClick={() => handleSort(col.key)}
+                      className={`cursor-pointer select-none font-medium hover:text-[var(--accent)] ${
+                        i === 0 ? "px-3 py-1.5" : "px-4 py-2.5"
+                      } ${col.align === "right" ? "text-right" : "text-left"}`}
                     >
-                      {label}
-                    </span>
-                  )}
-                </td>
-                <td className="px-3 py-1.5">
-                  <Link
-                    href={`/team/${team.id}`}
-                    className={`hover:underline ${isMine ? "font-semibold text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}
-                  >
-                    {team.name}
-                  </Link>
-                  {isMine && (
-                    <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-                      Me
-                    </span>
-                  )}
-                </td>
-                <td className="tabular-nums px-4 py-2.5 text-right">{team.wins}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right">{team.losses}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right">{team.draws}</td>
-                <td className="tabular-nums px-4 py-2.5 text-right">{team.pointsAllowed}</td>
-                <td className="px-4 py-2.5">
-                  <div className="flex justify-end gap-1">
-                    {form.length === 0 && <span className="text-[var(--muted)]">—</span>}
-                    {form.map((result, i) => (
-                      <span
-                        key={i}
-                        title={result === "W" ? "Win" : result === "L" ? "Loss" : "Tie"}
-                        className={`h-2.5 w-2.5 rounded-full ${formResultClass(result)}`}
-                      />
-                    ))}
-                  </div>
-                </td>
+                      {col.label}
+                      {sortKey === col.key && <span className="ml-1">{asc ? "▲" : "▼"}</span>}
+                    </th>
+                    {i === 0 && <th className="px-3 py-1.5 text-left font-medium">Team</th>}
+                  </Fragment>
+                ))}
+                <th
+                  className="px-4 py-2.5 text-right font-medium"
+                  title="Last 3 completed games, oldest to newest"
+                >
+                  Form
+                </th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <ul className="list-disc space-y-1 border-t border-[var(--line)] px-4 py-2 pl-8 text-xs text-[var(--muted)]">
+            </thead>
+            <tbody>
+              {group.teams.map((team, i) => {
+                const isMine = team.id === MY_TEAM_ID;
+                const colleyRank = colleyRankById.get(team.id);
+                const delta = colleyRank !== undefined ? team.rank - colleyRank : 0;
+                const label = deltaLabel(delta);
+                const form = formById.get(team.id) ?? [];
+                return (
+                  <tr
+                    key={team.id}
+                    onClick={() => router.push(`/team/${team.id}`)}
+                    style={{ transitionDelay: `${i * 35}ms` }}
+                    className={`origin-top cursor-pointer border-b border-[var(--line)] transition-all duration-300 ease-out last:border-0 ${
+                      rowsVisible ? "scale-y-100 opacity-100" : "scale-y-95 opacity-0"
+                    } ${
+                      isMine
+                        ? "bg-[var(--highlight)] hover:bg-[var(--highlight)]/70"
+                        : "odd:bg-transparent even:bg-[var(--surface-muted)]/40 hover:bg-[var(--accent-soft)]/40"
+                    }`}
+                  >
+                    <td className={`tabular-nums px-3 py-1.5 font-semibold ${rankBadgeClass(team.rank)}`}>
+                      {team.rank}
+                      {label && (
+                        <span
+                          className={`ml-1 align-bottom text-[10px] font-semibold ${deltaClass(delta)}`}
+                          title={`Colley "true" rank within ${group.division ?? "the league"} is #${colleyRank} (${
+                            delta > 0 ? "higher" : "lower"
+                          } than standings)`}
+                        >
+                          {label}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-1.5">
+                      <Link
+                        href={`/team/${team.id}`}
+                        className={`hover:underline ${isMine ? "font-semibold text-[var(--accent)]" : "hover:text-[var(--accent)]"}`}
+                      >
+                        {team.name}
+                      </Link>
+                      {isMine && (
+                        <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
+                          Me
+                        </span>
+                      )}
+                    </td>
+                    <td className="tabular-nums px-4 py-2.5 text-right">{team.wins}</td>
+                    <td className="tabular-nums px-4 py-2.5 text-right">{team.losses}</td>
+                    <td className="tabular-nums px-4 py-2.5 text-right">{team.draws}</td>
+                    <td className="tabular-nums px-4 py-2.5 text-right">{team.pointsAllowed}</td>
+                    <td className="px-4 py-2.5">
+                      <div className="flex justify-end gap-1">
+                        {form.length === 0 && <span className="text-[var(--muted)]">—</span>}
+                        {form.map((result, i) => (
+                          <span
+                            key={i}
+                            title={result === "W" ? "Win" : result === "L" ? "Loss" : "Tie"}
+                            className={`h-2.5 w-2.5 rounded-full ${formResultClass(result)}`}
+                          />
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      <ul className="list-disc space-y-1 px-4 pl-8 text-xs text-[var(--muted)]">
         <li>
-          The small ▲/▼ next to # is the Colley "power rank," a schedule-adjusted true ranking, compared
-          to the standings rank (▲ = ranked higher by power rank than by standings).
+          The small ▲/▼ next to # is the Colley "power rank," a schedule-adjusted true ranking computed
+          from all games league-wide but compared within each team's own division (▲ = ranked higher by
+          power rank than by division standings).
         </li>
         <li>Form shows the result of each team's last 3 completed games, oldest to newest.</li>
       </ul>

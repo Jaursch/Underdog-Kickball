@@ -10,7 +10,7 @@ export function computeStrengthOfSchedule(teams: Team[], games: Game[]): TeamSos
   const top6Ids = new Set(
     teams
       .slice()
-      .sort((a, b) => a.rank - b.rank)
+      .sort((a, b) => a.overallRank - b.overallRank)
       .slice(0, 6)
       .map((t) => t.id),
   );
@@ -33,7 +33,7 @@ export function computeStrengthOfSchedule(teams: Team[], games: Game[]): TeamSos
       const pointsAllowedThisGame = isTeamOne ? game.scoreTwo : game.scoreOne;
 
       if (opponent) {
-        opponentRanks.push(opponent.rank);
+        opponentRanks.push(opponent.overallRank);
         opponentWinPcts.push(winPct(opponent));
       }
       if (top6Ids.has(opponentId)) {

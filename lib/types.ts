@@ -1,5 +1,7 @@
 export interface Team {
-  rank: number;
+  rank: number; // rank within division (matches source site's "#" column)
+  overallRank: number; // rank across all divisions, by ranking points (playoff tiebreak-friendly, cross-division comparisons)
+  division?: string; // e.g. "Division 1"; undefined when the league has a single division (regular season)
   id: string;
   slug: string;
   name: string;
@@ -33,5 +35,6 @@ export interface TeamSos {
 export interface ColleyRating {
   teamId: string;
   rating: number;
-  colleyRank: number;
+  colleyRank: number; // league-wide rank by rating
+  divisionColleyRank: number; // rank by rating among division-mates only; equals colleyRank with a single division
 }
